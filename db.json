@@ -832,7 +832,7 @@
         "lifecycleDiagram": "assets/img/ciclos/eimeria-ciclo.webp",
         "morphology": [
             {
-                "stage": "Esquizonte de segunda generación",
+                "stage": "Ooquiste",
                 "text": "Muy grandes, visibles macroscópicamente como puntos blancos profundos en la serosa del intestino. Contienen miles de merozoítos.",
                 "image": "assets/img/morfologia/eimeria-ooquiste.webp"
             }
@@ -1851,7 +1851,7 @@
             {
                 "stage": "Escólex",
                 "text": "Escólex armado con 4 ventosas prominentes y rostelo provisto de una doble corona de 22 a 30 ganchos quitinosos (ganchos grandes de 95-140 µm; pequeños de 70-95 µm). (Microfotografía representativa de Taenia sp. en cánidos).",
-                "image": "assets/img/morfologia/taenia-canina-escolex.webp"
+                "image": "assets/img/morfologia/taenia-brauni-escolex.webp"
             },
             {
                 "stage": "Proglótido Maduro",
@@ -1908,7 +1908,7 @@
             {
                 "stage": "Escólex",
                 "text": "Escólex armado con 4 ventosas musculosas y rostelo con doble corona de 18 a 34 ganchos relativamente cortos (grandes de 90-110 µm; pequeños de 65-72 µm). (Microfotografía representativa de Taenia sp. en cánidos).",
-                "image": "assets/img/morfologia/taenia-canina-escolex.webp"
+                "image": "assets/img/morfologia/taenia-glomeratus-escolex.webp"
             },
             {
                 "stage": "Proglótido Maduro",
@@ -1960,7 +1960,7 @@
             {
                 "stage": "Escólex",
                 "text": "Escólex piriforme (~0.8 mm) con 4 ventosas musculosas y rostelo armado con doble corona de 22 a 32 ganchos grandes y robustos (grandes de 150-170 µm; pequeños de 90-130 µm). (Microfotografía representativa de Taenia sp. en cánidos).",
-                "image": "assets/img/morfologia/taenia-canina-escolex.webp"
+                "image": "assets/img/morfologia/taenia-multiceps-escolex.webp"
             },
             {
                 "stage": "Proglótido Maduro",
@@ -2009,15 +2009,15 @@
         "lifecycleSummary": "El humano es el único hospedero definitivo. Al ingerir carne vacuna infectada, el cisticerco evagina en el yeyuno desarrollando un adulto de 4-10 m. Sus proglótidos grávidos musculosas reptan activamente fuera del esfínter anal; el ganado bovino ingiere los huevos en pastos o aguas residuales formando cisticercos musculares.",
         "lifecycleDiagram": "assets/img/ciclos/taenia-ciclo.webp",
         "morphology": [
+          {
+                "stage": "Escólex",
+                "text": "Cuadrangular o piriforme (1.5-2 mm de diámetro), dotado de 4 ventosas acetabulares musculosas prominentes y característicamente INERME: CARECE por completo de rostelo y de corona de ganchos.",
+                "image": "assets/img/morfologia/taenia-saginata-escolex.webp"
+            },
             {
                 "stage": "Adulto",
                 "text": "Cestodo de gran longitud que mide habitualmente de 4 a 10 metros (hasta 12 m) conformado por 1,000 a 2,000 proglótidos de color blanco nacarado.",
                 "image": "assets/img/morfologia/taenia-saginata-adulto.webp"
-            },
-            {
-                "stage": "Escólex",
-                "text": "Cuadrangular o piriforme (1.5-2 mm de diámetro), dotado de 4 ventosas acetabulares musculosas prominentes y característicamente INERME: CARECE por completo de rostelo y de corona de ganchos.",
-                "image": "assets/img/morfologia/taenia-saginata-escolex.webp"
             },
             {
                 "stage": "Proglótido Maduro",
@@ -2064,7 +2064,7 @@
             {
                 "stage": "Escólex",
                 "text": "Escólex armado con 4 ventosas y rostelo con doble corona de 26 a 32 ganchos (ganchos grandes de 135-175 µm con guarda prominente; pequeños de 78-120 µm). (Microfotografía representativa de Taenia sp. en cánidos).",
-                "image": "assets/img/morfologia/taenia-canina-escolex.webp"
+                "image": "assets/img/morfologia/taenia-serialis-escolex.webp"
             },
             {
                 "stage": "Proglótido Maduro",
