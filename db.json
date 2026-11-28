@@ -1755,11 +1755,6 @@
                 "image": "assets/img/morfologia/moniezia-benedeni-proglotide-maduro.webp"
             },
             {
-                "stage": "Proglótido Grávido",
-                "text": "Segmento terminal ancho y repleto por un útero reticular denso que reemplaza a los órganos sexuales y se llena de miles de huevos con aparato piriforme.",
-                "image": "assets/img/morfologia/moniezia-benedeni-proglotide-gravido.webp"
-            },
-            {
                 "stage": "Metacestodo (Cisticercoide)",
                 "text": "Larva cisticercoide (~180-250 µm) alojada en el hemocele de ácaros oribátidos coprófagos del suelo y pastura (Scheloribates, Galumna spp.), infectante para rumiantes al ser ingerida con el pasto. (Nota: imagen representativa de cisticercoide ciclofilídeo).",
                 "image": "assets/img/morfologia/moniezia-benedeni-cisticercoide.webp"
@@ -1804,12 +1799,7 @@
             {
                 "stage": "Proglótido Maduro",
                 "text": "Segmento mucho más ancho que largo con doble juego genital bilateral (dos poros genitales laterales y dos rosetas ováricas). Carácter específico clave frente a M. benedeni: las GLÁNDULAS INTERPROGLOTÍDEAS tienen forma de ROSETAS o anillos dispuestos en hilera continua a TODO lo ancho del límite entre proglótidos.",
-                "image": "assets/img/morfologia/moniezia-expansa-adulto.webp"
-            },
-            {
-                "stage": "Proglótido Grávido",
-                "text": "Segmentos terminales amplios teñidos con carmín cuyo útero reticular y sacular ocupa todo el parénquima medular repleto de huevos embrionados antes de desprenderse en cadenas con las heces.",
-                "image": "assets/img/morfologia/moniezia-expansa-proglotide-gravido.webp"
+                "image": "assets/img/morfologia/moniezia-expansa-proglotide-maduro.webp"
             },
             {
                 "stage": "Proglótidos Grávidos en Heces",
