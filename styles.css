@@ -7,6 +7,8 @@
 ::-webkit-scrollbar-thumb:hover { background: #DAA520; }
 
 .scientific-name { font-style: italic; }
+.scientific-name .taxon-upright { font-style: normal; }
+.sci-inline { font-style: italic; text-transform: none; }
 
 .custom-scrollbar::-webkit-scrollbar { width: 6px; }
 .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }

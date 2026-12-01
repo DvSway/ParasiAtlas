@@ -7,22 +7,134 @@ let activeCategory = categories[0];
 let searchQuery = '';
 
 /**
- * TAXONOMIC FORMATTING LOGIC (Aísla "spp.", paréntesis y subtipos de las itálicas)
+ * HTML / ATTR ESCAPING & TAXONOMIC FORMATTING LOGIC
  */
-const taxonChangeRegex = /(sp\.|spp\.|spp|var\.|subsp\.|(?:\(.*?\)))/g;
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function escapeJsSingleQuoteAttr(str) {
+    return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/\r?\n/g, ' ');
+}
+
+const taxonSplitRegex = /(sp\.|spp\.|spp|var\.|subsp\.|sensu\s+lato|(?:\(.*?\)))/g;
+const taxonQualifierExact = /^(?:sp\.|spp\.|spp|var\.|subsp\.|sensu\s+lato|\(.*?\))$/;
 
 function formatScientificName(name) {
     if (!name) return '';
-    
-    const parts = name.split(taxonChangeRegex);
-    
+    const parts = String(name).split(taxonSplitRegex);
     return parts.map(part => {
         if (!part) return '';
-        if (taxonChangeRegex.test(part)) {
-            return `<span style="font-style: normal; font-weight: inherit;">${part}</span>`; 
+        if (taxonQualifierExact.test(part)) {
+            return `<span class="taxon-upright">${escapeHtml(part)}</span>`;
         }
-        return `<i>${part}</i>`;
+        return `<i>${escapeHtml(part)}</i>`;
     }).join('');
+}
+
+const KNOWN_GENERA = [
+    'Acanthamoeba', 'Alocinma', 'Anaplasma', 'Ancylostoma', 'Anopheles', 'Aroapyrgus', 'Ascaris',
+    'Babesia', 'Balamuthia', 'Balantidium', 'Biomphalaria', 'Bithynia', 'Blastocystis', 'Bulinus',
+    'Cambaroides', 'Cambarellus', 'Chilomastix', 'Clonorchis', 'Coenurus', 'Cryptosporidium',
+    'Ctenocephalides', 'Cyclops', 'Cyclospora', 'Cysticercus', 'Cystoisospora', 'Diaptomus',
+    'Dibothriocephalus', 'Dictyocaulus', 'Diphyllobothrium', 'Diplodiscus', 'Dipylidium',
+    'Echinococcus', 'Eimeria', 'Endolimax', 'Entamoeba', 'Enterobius', 'Eriocheir', 'Fasciola',
+    'Fossaria', 'Galba', 'Galumna', 'Giardia', 'Glossina', 'Glypthelmins', 'Gnathostoma',
+    'Haemonchus', 'Helisoma', 'Hymenolepis', 'Iodamoeba', 'Isospora', 'Ixodes', 'Leishmania',
+    'Lithobates', 'Loa', 'Lutzomyia', 'Lymnaea', 'Mansonella', 'Megalodiscus', 'Moniezia',
+    'Multiceps', 'Mus', 'Naegleria', 'Nasturtium', 'Necator', 'Onchocerca', 'Oncomelania',
+    'Opisthorchis', 'Oribatula', 'Parafossarulus', 'Paragonimus', 'Paramphistomum', 'Pediculus',
+    'Peromyscus', 'Phlebotomus', 'Physa', 'Pilobolus', 'Planorbella', 'Planorbis', 'Plasmodium',
+    'Potamocarcinus', 'Potamon', 'Pseudosuccinea', 'Pseudothelphusa', 'Pulex', 'Rana', 'Rattus',
+    'Rhinella', 'Rhipicephalus', 'Rodentolepis', 'Sarcocystis', 'Scheloribates', 'Schistosoma',
+    'Semisulcospira', 'Simulium', 'Strongyloides', 'Taenia', 'Taeniarhynchus', 'Tarebia',
+    'Tenebrio', 'Toxocara', 'Toxoplasma', 'Tribolium', 'Trichinella', 'Trichodectes',
+    'Trichomonas', 'Trichuris', 'Trypanosoma', 'Uncinaria', 'Wolbachia', 'Wuchereria',
+    'Zygoribatula'
+].sort((a, b) => b.length - a.length);
+
+const KNOWN_SUBSPECIES_EPITHETS = new Set([
+    'rhodesiense', 'gambiense', 'brucei', 'capitis', 'corporis', 'humanus'
+]);
+
+const NON_EPITHET_WORDS = new Set([
+    'sp', 'spp', 'var', 'subsp', 'sensu', 'lato',
+    'de', 'del', 'al', 'en', 'y', 'o', 'u', 'e', 'a',
+    'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas',
+    'por', 'para', 'con', 'sin', 'se', 'su', 'sus', 'es', 'son', 'fue', 'era',
+    'como', 'que', 'cual', 'donde', 'cuando', 'mientras', 'durante', 'mediante',
+    'entre', 'sobre', 'bajo', 'ante', 'tras', 'contra', 'desde', 'hasta', 'hacia',
+    'muy', 'poco', 'bien', 'tan', 'mal', 'solo', 'cada', 'todo', 'toda', 'todos', 'todas',
+    'otro', 'otra', 'otros', 'otras', 'algunos', 'algunas', 'varios', 'varias', 'muchos', 'muchas',
+    'hembra', 'hembras', 'macho', 'machos',
+    'pica', 'pican', 'inyecta', 'inyectan', 'inocula', 'inoculan', 'permanece', 'permanecen',
+    'esterilizando', 'produce', 'producen', 'causa', 'causan', 'invade', 'invaden',
+    'migra', 'migran', 'habita', 'habitan', 'vive', 'viven', 'afecta', 'afectan',
+    'infecta', 'infectan', 'transmite', 'transmiten', 'libera', 'liberan', 'forma', 'forman',
+    'presenta', 'presentan', 'posee', 'poseen', 'tiene', 'tienen', 'puede', 'pueden',
+    'suele', 'suelen', 'actua',
+    'bovina', 'bovino', 'bovinos', 'bovinas', 'aviar', 'aviares',
+    'humana', 'humano', 'humanos', 'humanas', 'canina', 'canino',
+    'felina', 'felino', 'ovina', 'ovino', 'porcina', 'porcino', 'equina', 'equino',
+    'visceral', 'viscerales', 'intestinal', 'intestinales', 'pulmonar', 'pulmonares',
+    'cerebral', 'cerebrales', 'vesical', 'libre', 'libres', 'comensal', 'comensales',
+    'adulto', 'adulta', 'adultos', 'adultas', 'inmaduro', 'inmadura', 'infectante',
+    'marina', 'marino', 'terrestre', 'enana', 'enano', 'ancha', 'ancho',
+    'grande', 'negra', 'negro', 'pequena', 'pequeno', 'crudo', 'cruda',
+    'infectado', 'infectada', 'infectados', 'infectadas', 'asociado', 'asociada',
+    'presente', 'presentes', 'propio', 'propia', 'mayor', 'menor',
+    'especie', 'especies', 'genero', 'generos', 'larva', 'larvas',
+    'huevo', 'huevos', 'quiste', 'quistes', 'trofozoito', 'trofozoitos',
+    'moscas', 'mosca', 'pulgas', 'pulga', 'piojos', 'piojo', 'garrapatas', 'garrapata',
+    'caracol', 'caracoles', 'cangrejo', 'cangrejos', 'pez', 'peces',
+    'perro', 'perros', 'gato', 'gatos', 'cerdo', 'cerdos', 'vaca', 'vacas', 'hombre',
+    'no', 'ni', 'si', 'ya', 'mas', 'menos', 'pero', 'sino', 'aunque', 'porque', 'pues'
+]);
+
+const KNOWN_GENERA_PATTERN = KNOWN_GENERA.join('|');
+const TAXONOMIC_TEXT_REGEX = new RegExp(
+    `(?<![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])(?:(${KNOWN_GENERA_PATTERN})(?:(\\s+[a-zü][a-zü-]{2,})(?!\\.)(?:(\\s+[a-zü][a-zü-]{2,})(?!\\.))?)?|([A-Z]\\.\\s+)([a-zü][a-zü-]{2,})(?!\\.))(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])`,
+    'g'
+);
+
+function formatTaxonomicText(rawText) {
+    if (!rawText) return '';
+    const escaped = escapeHtml(String(rawText));
+    return escaped.replace(TAXONOMIC_TEXT_REGEX, (fullMatch, genus, w2, w3, abbrPrefix, abbrEpithet) => {
+        if (genus) {
+            let taxon = genus;
+            let trailing = '';
+            const word2 = w2 ? w2.trim() : '';
+            if (word2 && !/[áéíóúñ]/.test(word2) && !NON_EPITHET_WORDS.has(word2)) {
+                taxon += w2;
+                const word3 = w3 ? w3.trim() : '';
+                if (word3 && KNOWN_SUBSPECIES_EPITHETS.has(word3)) {
+                    taxon += w3;
+                } else if (w3) {
+                    trailing += w3;
+                }
+            } else {
+                if (w2) trailing += w2;
+                if (w3) trailing += w3;
+            }
+            return `<em class="sci-inline">${taxon}</em>${trailing}`;
+        }
+        if (abbrPrefix && abbrEpithet) {
+            if (!/[áéíóúñ]/.test(abbrEpithet) && !NON_EPITHET_WORDS.has(abbrEpithet)) {
+                return `<em class="sci-inline">${abbrPrefix}${abbrEpithet}</em>`;
+            }
+        }
+        return fullMatch;
+    });
 }
 
 /**
@@ -179,7 +291,7 @@ window.openLightbox = function(imgSrc, description) {
             <div style="max-width: 90vw; max-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center;" onclick="event.stopPropagation()">
                 <button onclick="window.closeLightbox()" style="align-self: flex-end; background: transparent; border: none; color: #DAA520; font-size: 2.5rem; cursor: pointer; margin-bottom: 1rem; line-height: 1; transition: color 0.2s;" onmouseover="this.style.color='#ffffff'" onmouseout="this.style.color='#DAA520'">&times;</button>
                 <img src="${imgSrc}" style="max-width: 100%; max-height: 60vh; object-fit: contain; border-radius: 0.5rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
-                <p style="color: #f3f4f6; margin-top: 1.5rem; font-size: 1.125rem; text-align: center; max-width: 800px; line-height: 1.6; font-weight: 500;">${description}</p>
+                <p style="color: #f3f4f6; margin-top: 1.5rem; font-size: 1.125rem; text-align: center; max-width: 800px; line-height: 1.6; font-weight: 500;">${formatTaxonomicText(description)}</p>
             </div>
         </div>
     `;
@@ -203,27 +315,28 @@ window.openModal = function(parasiteId) {
     const parasite = parasiteDatabase.find(p => p.id === parasiteId);
     if (!parasite) return;
 
-    const generateList = (arr) => arr.map(item => `<li style="margin-bottom: 0.5rem;"><span style="color: #DAA520; margin-right: 0.5rem;">•</span>${item}</li>`).join('');
+    const generateList = (arr) => arr.map(item => `<li style="margin-bottom: 0.5rem;"><span style="color: #DAA520; margin-right: 0.5rem;">•</span>${formatTaxonomicText(item)}</li>`).join('');
     
     let morphContentHtml = '';
     if (Array.isArray(parasite.morphology) && typeof parasite.morphology[0] === 'object') {
         morphContentHtml = parasite.morphology.map(item => {
-            const escapedText = item.text.replace(/'/g, "\\'"); 
+            const escapedText = escapeJsSingleQuoteAttr(item.text);
+            const safeStageAlt = escapeHtml(item.stage);
             const imgHtml = item.image 
-                ? `<img src="${item.image}" alt="${item.stage}" onclick="window.openLightbox('${item.image}', '${escapedText}')" style="width: 100%; max-height: 14rem; object-fit: contain; background: #ffffff; border-radius: 0.5rem; margin: 0 auto 1rem auto; display: block; cursor: zoom-in; border: 1px solid #e5e7eb; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">`
-                : `<div style="width: 100%; height: 10rem; background: #f3f4f6; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem auto; color: #9ca3af; font-size: 0.75rem; text-transform: uppercase;">Sin imagen de ${item.stage}</div>`;
+                ? `<img src="${item.image}" alt="${safeStageAlt}" onclick="window.openLightbox('${item.image}', '${escapedText}')" style="width: 100%; max-height: 14rem; object-fit: contain; background: #ffffff; border-radius: 0.5rem; margin: 0 auto 1rem auto; display: block; cursor: zoom-in; border: 1px solid #e5e7eb; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">`
+                : `<div style="width: 100%; height: 10rem; background: #f3f4f6; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem auto; color: #9ca3af; font-size: 0.75rem; text-transform: uppercase;">Sin imagen de ${formatTaxonomicText(item.stage)}</div>`;
                 
             return `
                 <div style="margin-bottom: 2.5rem; display: flex; flex-direction: column; align-items: center; text-align: center;">
-                    <strong style="color: #DAA520; display: block; margin-bottom: 0.75rem; font-size: 1.125rem;">${item.stage}</strong>
+                    <strong style="color: #DAA520; display: block; margin-bottom: 0.75rem; font-size: 1.125rem;">${formatTaxonomicText(item.stage)}</strong>
                     ${imgHtml}
-                    <p style="color: #4b5563; font-size: 0.875rem; line-height: 1.6; text-align: left; width: 100%; border-left: 3px solid #e5e7eb; padding-left: 1rem;">${item.text}</p>
+                    <p style="color: #4b5563; font-size: 0.875rem; line-height: 1.6; text-align: left; width: 100%; border-left: 3px solid #e5e7eb; padding-left: 1rem;">${formatTaxonomicText(item.text)}</p>
                 </div>
             `;
         }).join('');
     }
 
-    const escapedSummary = parasite.lifecycleSummary.replace(/'/g, "\\'");
+    const escapedSummary = escapeJsSingleQuoteAttr(parasite.lifecycleSummary);
     const lifeCycleImgHtml = parasite.lifecycleDiagram 
         ? `<img src="${parasite.lifecycleDiagram}" alt="Ciclo de Vida" onclick="window.openLightbox('${parasite.lifecycleDiagram}', '${escapedSummary}')" style="width: 100%; max-height: 16rem; object-fit: contain; background: #ffffff; border-radius: 0.5rem; margin: 0 auto 1.5rem auto; display: block; cursor: zoom-in; border: 1px solid #e5e7eb; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">`
         : `<div style="width: 100%; height: 12rem; background: #f3f4f6; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto; color: #9ca3af; font-size: 0.75rem; text-transform: uppercase;">Sin diagrama de ciclo</div>`;
@@ -235,7 +348,7 @@ window.openModal = function(parasiteId) {
                 <div class="modal-header">
                     <div>
                         <h3 class="scientific-name" style="font-size: 1.5rem; color: #DAA520; margin-bottom: 0.25rem;">${formatScientificName(parasite.scientificName)}</h3>
-                        <p style="color: #6b7280; font-size: 0.875rem; font-weight: 600; text-transform: uppercase;">${parasite.category} | ${parasite.commonName}</p>
+                        <p style="color: #6b7280; font-size: 0.875rem; font-weight: 600; text-transform: uppercase;">${escapeHtml(parasite.category)} | ${formatTaxonomicText(parasite.commonName)}</p>
                     </div>
                     <button onclick="window.closeModal()" class="btn-close">
                         <svg style="width: 1.5rem; height: 1.5rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -244,11 +357,11 @@ window.openModal = function(parasiteId) {
                 
                 <div class="modal-body custom-scrollbar" style="padding: 2rem;">
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; background-color: #f9fafb; padding: 1.5rem; border-radius: 0.5rem; border: 1px solid #e5e7eb; margin-bottom: 2rem;">
-                        <div><strong style="color: #111827; display: block;">Enfermedad:</strong> <span style="color: #4b5563; font-size: 0.875rem;">${parasite.disease}</span></div>
-                        <div><strong style="color: #111827; display: block;">Transmisión:</strong> <span style="color: #4b5563; font-size: 0.875rem;">${parasite.transmission}</span></div>
-                        <div><strong style="color: #111827; display: block;">Fase Infectante:</strong> <span style="color: #4b5563; font-size: 0.875rem;">${parasite.infectiveStage}</span></div>
-                        <div><strong style="color: #111827; display: block;">Fase Diagnóstica:</strong> <span style="color: #4b5563; font-size: 0.875rem;">${parasite.diagnosticStage}</span></div>
-                        <div style="grid-column: 1 / -1; margin-top: 0.5rem;"><strong style="color: #111827; display: block;">Epidemiología:</strong> <span style="color: #4b5563; font-size: 0.875rem;">${parasite.epidemiology}</span></div>
+                        <div><strong style="color: #111827; display: block;">Enfermedad:</strong> <span style="color: #4b5563; font-size: 0.875rem;">${formatTaxonomicText(parasite.disease)}</span></div>
+                        <div><strong style="color: #111827; display: block;">Transmisión:</strong> <span style="color: #4b5563; font-size: 0.875rem;">${formatTaxonomicText(parasite.transmission)}</span></div>
+                        <div><strong style="color: #111827; display: block;">Fase Infectante:</strong> <span style="color: #4b5563; font-size: 0.875rem;">${formatTaxonomicText(parasite.infectiveStage)}</span></div>
+                        <div><strong style="color: #111827; display: block;">Fase Diagnóstica:</strong> <span style="color: #4b5563; font-size: 0.875rem;">${formatTaxonomicText(parasite.diagnosticStage)}</span></div>
+                        <div style="grid-column: 1 / -1; margin-top: 0.5rem;"><strong style="color: #111827; display: block;">Epidemiología:</strong> <span style="color: #4b5563; font-size: 0.875rem;">${formatTaxonomicText(parasite.epidemiology)}</span></div>
                     </div>
 
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
@@ -273,14 +386,14 @@ window.openModal = function(parasiteId) {
                                     <svg style="width: 1.25rem; height: 1.25rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                                     Método de Diagnóstico
                                 </strong>
-                                <p style="color: #4b5563; font-size: 0.875rem; line-height: 1.5;">${parasite.diagnosticMethod}</p>
+                                <p style="color: #4b5563; font-size: 0.875rem; line-height: 1.5;">${formatTaxonomicText(parasite.diagnosticMethod)}</p>
                             </div>
                             <div style="background: #ffffff; border-left: 4px solid #10b981; padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
                                 <strong style="color: #064e3b; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
                                     <svg style="width: 1.25rem; height: 1.25rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
                                     Tratamiento
                                 </strong>
-                                <p style="color: #4b5563; font-size: 0.875rem; line-height: 1.5;">${parasite.treatment}</p>
+                                <p style="color: #4b5563; font-size: 0.875rem; line-height: 1.5;">${formatTaxonomicText(parasite.treatment)}</p>
                             </div>
                         </div>
                     </div>
@@ -573,7 +686,7 @@ const testController = {
 
         // Ocultar nombre científico si es pregunta para adivinar el nombre
         if (q.hideTitle) {
-            document.getElementById('testOrganismTitle').innerHTML = '<span style="font-style: normal;">Organismo Desconocido</span>';
+            document.getElementById('testOrganismTitle').innerHTML = '<span class="taxon-upright">Organismo Desconocido</span>';
         } else {
             document.getElementById('testOrganismTitle').innerHTML = formatScientificName(q.scientificName);
         }
@@ -605,11 +718,11 @@ const testController = {
             ctx.clearRect(0, 0, this.elements.canvas.width, this.elements.canvas.height);
         }
 
-        let html = `<p class="text-gray-900 font-semibold mb-4 text-base sm:text-lg leading-snug">${q.questionText}</p>`;
+        let html = `<p class="text-gray-900 font-semibold mb-4 text-base sm:text-lg leading-snug">${formatTaxonomicText(q.questionText)}</p>`;
         html += `<div class="flex flex-col gap-3">`;
 
         q.options.forEach((opt, idx) => {
-            const displayOpt = q.isNameQuestion ? formatScientificName(opt) : opt;
+            const displayOpt = q.isNameQuestion ? formatScientificName(opt) : formatTaxonomicText(opt);
             const extraClass = q.isNameQuestion ? 'scientific-name' : '';
             
             html += `
@@ -704,7 +817,7 @@ const testController = {
         const total = this.state.questions.length;
         const percentage = Math.round((this.state.score / total) * 100);
 
-        document.getElementById('testOrganismTitle').textContent = "¡Prueba Finalizada!";
+        document.getElementById('testOrganismTitle').innerHTML = '<span class="taxon-upright">¡Prueba Finalizada!</span>';
         document.getElementById('testPromptText').textContent = "Resumen de evaluación global";
         
         const canvasParent = this.elements.canvas.parentElement;
